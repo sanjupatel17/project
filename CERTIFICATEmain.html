@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Certificate Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Georgia', serif;
+      background: linear-gradient(to right, #f0f4f8, #dfe9f3);
+      padding: 30px;
+      margin: 0;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 32px;
+      color: #2c3e50;
+      margin-bottom: 30px;
+    }
+
+    #form {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    input {
+      padding: 12px 15px;
+      margin: 10px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1.5px solid #ccc;
+      width: 220px;
+      transition: border 0.2s ease;
+    }
+
+    input:focus {
+      border-color: #4f8cff;
+      outline: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px 5px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: none;
+      background: linear-gradient(to right, #4f8cff, #38c6ff);
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #38c6ff, #4f8cff);
+    }
+
+    #certificate {
+      width: 1123px;
+      height: 794px;
+      padding: 60px 40px;
+      border: 16px double #2c3e50;
+      background: #fff;
+      text-align: center;
+      margin: auto;
+      position: relative;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      box-sizing: border-box;
+    }
+
+    .header {
+      font-size: 36px;
+      font-weight: bold;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      color: #2c3e50;
+    }
+
+    .subheader {
+      font-size: 22px;
+      font-style: italic;
+      margin-bottom: 30px;
+      color: #555;
+    }
+
+    .logo {
+      position: absolute;
+      top: 40px;
+      left: 40px;
+      width: 100px;
+    }
+
+    .sign {
+      position: absolute;
+      bottom: 60px;
+      right: 60px;
+      width: 130px;
+    }
+
+    .footer {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      font-size: 15px;
+      color: gray;
+      font-style: italic;
+    }
+
+    .name {
+      font-size: 30px;
+      font-weight: bold;
+      margin: 20px 0 10px 0;
+      color: #34495e;
+    }
+
+    .course {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 40px;
+      color: #2980b9;
+    }
+
+    .actions {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    @media (max-width: 1200px) {
+      #certificate {
+        transform: scale(0.85);
+        transform-origin: top center;
+      }
+    }
+
+    @media (max-width: 768px) {
+      #certificate {
+        transform: scale(0.65);
+        transform-origin: top center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Certificate Generator</h1>
+
+  <form id="form">
+    <input type="text" id="name" placeholder="Enter Name" required />
+    <input type="text" id="course" placeholder="Course Name" required />
+    <button type="submit">Generate Certificate</button>
+  </form>
+
+  <div id="certificate">
+    <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/React-icon.svg/1024px-React-icon.svg.png" />
+    <div class="header">Your Institute Name</div>
+    <div class="subheader">Certificate of Completion</div>
+    <p>This certifies that</p>
+    <div class="name" id="cert-name">[Name]</div>
+    <p>has successfully completed</p>
+    <div class="course" id="cert-course">[Course]</div>
+    <img class="sign" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Signature_icon.svg/512px-Signature_icon.svg.png" />
+    <div class="footer">Issued by Your Institute • www.example.com</div>
+  </div>
+
+  <div class="actions">
+    <button onclick="downloadImage()">Download Image</button>
+    <button onclick="downloadPDF()">Download PDF</button>
+    <button onclick="share('img')">Share Image</button>
+    <button onclick="share('pdf')">Share PDF</button>
+    <button onclick="shareToFacebook()">Share on Facebook</button>
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const cert = document.getElementById('certificate');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      document.getElementById('cert-name').innerText = document.getElementById('name').value;
+      document.getElementById('cert-course').innerText = document.getElementById('course').value;
+      cert.style.display = 'block';
+    });
+
+    function downloadImage() {
+      html2canvas(cert).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'certificate.png';
+        link.href = canvas.toDataURL();
+        link.click();
+      });
+    }
+
+    function downloadPDF() {
+      html2canvas(cert, { scale: 2 }).then(canvas => {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('landscape', 'pt', [canvas.width, canvas.height]);
+        const imgData = canvas.toDataURL('image/png');
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        pdf.save("certificate.pdf");
+      });
+    }
+
+    async function share(type) {
+      if (!navigator.canShare) {
+        alert("Sharing is not supported on this browser.");
+        return;
+      }
+
+      const blob = await html2canvas(cert).then(canvas => {
+        return new Promise(resolve => {
+          if (type === 'img') {
+            canvas.toBlob(resolve, 'image/png');
+          } else {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF();
+            const imgData = canvas.toDataURL('image/png');
+            pdf.addImage(imgData, 'PNG', 10, 10, 190, 130);
+            resolve(pdf.output('blob'));
+          }
+        });
+      });
+
+      const file = new File([blob], type === 'img' ? "certificate.png" : "certificate.pdf", {
+        type: type === 'img' ? 'image/png' : 'application/pdf',
+      });
+
+      try {
+        await navigator.share({
+          files: [file],
+          title: 'Certificate',
+          text: 'Check out my certificate!',
+        });
+      } catch (err) {
+        alert('Share failed: ' + err);
+      }
+    }
+
+    function shareToFacebook() {
+      html2canvas(cert).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const fakeURL = 'https://yourhost.com/certificate.png'; // Replace with actual URL if hosting
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(fakeURL)}`, '_blank');
+      });
+    }
+  </script>
+</body>
+</html>

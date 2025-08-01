@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Receipt OCR Demo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+
+
+</head>
+<body>
+  <div class="container">
+    <h1>Upload Your Receipt or Document</h1>
+    <div class="upload-box">
+      <div id="dropzone" class="dropzone">
+        <div class="dz-message">
+          <span>Drag & drop your receipt here or click to select</span>
+        </div>
+      </div>
+      <div id="fileName" class="filename"></div>
+      <button id="processBtn" class="btn">Process Document</button>
+    </div>
+    <div id="spinner" class="spinner" style="display:none;"></div>
+    <div class="main-row">
+      <div class="img-col">
+<div id="imgPreviewArea" style="position:relative;">
+  <!-- Your image or PDF canvas gets rendered here by JS -->
+  <div id="ocrOverlay" style="position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none;"></div>
+</div>
+        <div id="previewControls" style="display:none; text-align:center; margin-top:10px;">
+          <button type="button" id="rotateLeftBtn" class="img-ctrl-btn">⟲</button>
+          <button type="button" id="rotateRightBtn" class="img-ctrl-btn">⟳</button>
+          <button type="button" id="zoomInBtn" class="img-ctrl-btn">＋</button>
+          <button type="button" id="zoomOutBtn" class="img-ctrl-btn">－</button>
+        </div>
+      </div>
+      <!-- Add below #imgPreviewArea -->
+
+      <div class="fields-col">
+<form id="ocrEditForm">
+
+
+  <div id="usdEquivalentField" class="usd-field"></div>
+  <div id="formOutput" class="result-box"></div>
+</form>
+      </div>
+      <div class="raw-col">
+        <button id="toggleRawBtn" class="btn raw-toggle-btn" type="button">Show Raw OCR ▼</button>
+        <div id="rawOcrCollapse" class="raw-ocr-collapse">
+          <label for="rawOcrText"><b>Raw OCR Output</b></label>
+          <textarea id="rawOcrText" class="raw-ocr-textarea" rows="28"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
